@@ -11,7 +11,7 @@ The static website lives in `web/`. Once GitHub Pages is enabled, it is publishe
 
 `https://campbell2005.github.io/Anime/`
 
-If that address is not live yet, open the repository's **Actions** tab and check the **Deploy AnimeHub to GitHub Pages** workflow. The workflow validates the JavaScript, enables Pages, uploads the `web/` folder and deploys it.
+If that address is not live yet, open repository **Settings → Pages → Build and deployment**, set **Source** to **GitHub Actions**, then open **Actions → Deploy AnimeHub to GitHub Pages** and select **Run workflow**. The workflow validates the JavaScript, uploads the `web/` folder and deploys it.
 
 ### Use JDownloader 2
 
