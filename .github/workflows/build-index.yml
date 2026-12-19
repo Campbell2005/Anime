@@ -1,0 +1,31 @@
+name: Build Senpwai extension index
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'open-anime-archive/**'
+      - 'repo.json'
+      - 'scripts/**'
+      - '.github/workflows/build-index.yml'
+permissions:
+  contents: write
+jobs:
+  build-index:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/build-index.mjs
+      - name: Commit generated index
+        run: |
+          if git diff --quiet -- index.json; then
+            echo "index.json is already current"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.json
+          git commit -m "Regenerate Senpwai extension index"
+          git push
