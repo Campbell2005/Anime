@@ -1,37 +1,53 @@
-# Open Anime & Animation Sources
+# AnimeHub Sources
 
-A Senpwai extension repository containing **Open Anime Archive**, a source for finding openly licensed animation and video items hosted by the Internet Archive.
+AnimeHub is a two-part project:
 
-## Important scope
+1. **AnimeHub web catalogue** — discovers anime using AniList metadata, checks Internet Archive for video items with eligible Creative Commons/public-domain licences, and prepares selected direct file links for JDownloader 2.
+2. **Senpwai extension repository** — provides the Open Anime Archive extension for eligible open-licensed animation files.
 
-This is not a mirror of commercial anime catalogues. It only exposes items whose Internet Archive metadata declares a Creative Commons licence or public-domain dedication. It does **not** provide One Piece or other commercial copyrighted series unless the rights holder has independently made a specific item available under an eligible open licence.
+## Web catalogue
 
-## Install in Senpwai
+The static website lives in `web/`. Once GitHub Pages is enabled, it is published at:
 
-1. Open **Settings → Sources & Search → Manage Extensions → Add repository**.
-2. Choose **GitHub**.
-3. Enter owner: `Campbell2005`
-4. Enter repository: `Anime`
-5. Add the repository, then install **Open Anime Archive**.
+`https://campbell2005.github.io/Anime/`
 
-The repository index is at:
-`https://raw.githubusercontent.com/Campbell2005/Anime/main/index.json`
+If that address is not live yet, open the repository's **Actions** tab and check the **Deploy AnimeHub to GitHub Pages** workflow. The workflow validates the JavaScript, enables Pages, uploads the `web/` folder and deploys it.
 
-## What it does
+### Use JDownloader 2
 
-- Searches Internet Archive's public advanced-search API.
-- Requires an explicit Creative Commons or public-domain licence field.
-- Lists MP4/MKV-compatible video files found in an item's metadata.
-- Exposes the archive's direct download URL to Senpwai.
+1. Search for a title in AnimeHub.
+2. Open the title and choose **Find authorised video files**.
+3. Select only the eligible MP4/MKV files you want.
+4. Choose **Copy links for JDownloader**.
+5. In JDownloader 2, open **LinkGrabber** and press `Ctrl+V`.
 
-## Limitations
+The app copies direct file URLs. The user still decides what to download. Some file hosts may not be supported by JDownloader, and host-side restrictions continue to apply.
 
-- The Internet Archive is not a complete anime catalogue.
-- Search results depend on metadata and licence declarations supplied by uploaders.
-- A declared licence is not an independent legal verification; check the item's rights information before redistribution.
-- Cloudflare or host restrictions on unrelated websites are not bypassed.
-- Senpwai manages downloads itself. This extension does not automatically control JDownloader 2; use JDownloader only with direct URLs you are authorised to download.
+## Data and rights
+
+- **AniList** provides anime catalogue metadata through its public GraphQL API: https://docs.anilist.co/guide/graphql/
+- **Internet Archive** provides item search and metadata APIs: https://doc-tools.readthedocs.io/en/ia-test-gsod/item-search-apis.html
+- The download lookup only exposes MP4/MKV files for items whose metadata declares a public-domain or selected Creative Commons licence (CC0/Mark, CC BY, or CC BY-SA).
+- A catalogue entry does not imply that a downloadable file exists. A file's uploader-supplied licence is not an independent legal opinion; check the item details and rights before redistribution.
+- AnimeHub does not host video, scrape subscription services, defeat Cloudflare, or provide unauthorised mirrors for commercial copyrighted series. For example, it will not supply One Piece episode files unless a rights holder has made those specific files available under an eligible open licence.
+
+## Senpwai repository
+
+Add this repository in Senpwai:
+
+- **Owner:** `Campbell2005`
+- **Repository:** `Anime`
+
+Repository index:
+https://raw.githubusercontent.com/Campbell2005/Anime/main/index.json
+
+Installed extension:
+- **Open Anime Archive** — searches the Internet Archive for eligible open-licensed video files.
+
+The extension repository follows Senpwai Extension API v1. The index is built from extension files with SHA-256 hashes by `scripts/build-index.mjs`.
 
 ## Development
 
-The extension follows Senpwai Extension API v1. The `index.json` file contains SHA-256 hashes for each extension file. After changing an extension file, update its version and regenerate the index hashes before publishing.
+The website is a static HTML/CSS/JavaScript project with no build step or API key. It uses public third-party APIs from the browser. Run a local static server from the repository's `web/` directory to test it; opening the HTML file directly may be restricted by browser CORS rules.
+
+For edits to the Senpwai extension, update its version and let the **Build Senpwai extension index** GitHub Actions workflow regenerate `index.json`.
