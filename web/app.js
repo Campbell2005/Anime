@@ -5,7 +5,7 @@ const ALLOWED_LICENSES = [
   /creativecommons\.org\/licenses\/by\/(1\.0|2\.0|2\.5|3\.0|4\.0)\//i,
   /creativecommons\.org\/licenses\/by-sa\/(1\.0|2\.0|2\.5|3\.0|4\.0)\//i
 ];
-const state = { results: [], selected: null, queue: new Map(), episodeLinks: new Map(), selectedEpisodes: new Set(), toastTimer: null };
+const state = { results: [], selected: null, queue: new Map(), episodeLinks: new Map(), selectedEpisodes: new Set(), archiveFiles: [], toastTimer: null };
 const $ = (selector) => document.querySelector(selector);
 const el = (tag, className, text) => {
   const node = document.createElement(tag);
@@ -143,14 +143,14 @@ async function findArchiveFiles() {
   $("#find-files").disabled = true;
   try {
     const q = `mediatype:movies AND (title:"${escapeLucene(queryTitle)}" OR subject:"${escapeLucene(queryTitle)}")`;
-    const params = new URLSearchParams({ q, fl: "identifier,title,licenseurl,year", rows: "15", page: "1", output: "json" });
+    const params = new URLSearchParams({ q, fl: "identifier,title,licenseurl,year", rows: "100", page: "1", output: "json" });
     const response = await fetch(`${IA_ENDPOINT}/advancedsearch.php?${params.toString()}`);
     if (!response.ok) throw new Error(`Internet Archive returned HTTP ${response.status}`);
     const data = await response.json();
     const docs = data.response?.docs || [];
     const allowedCandidates = docs.filter((item) => item.identifier && isAllowedLicense(item.licenseurl));
     const results = [];
-    for (const item of allowedCandidates.slice(0, 8)) {
+    for (const item of allowedCandidates.slice(0, 25)) {
       const metadataResponse = await fetch(`${IA_ENDPOINT}/metadata/${encodeURIComponent(item.identifier)}`);
       if (!metadataResponse.ok) continue;
       const metadataData = await metadataResponse.json();
@@ -174,6 +174,7 @@ async function findArchiveFiles() {
         });
       }
     }
+    results.sort((a, b) => (a.size || Number.MAX_SAFE_INTEGER) - (b.size || Number.MAX_SAFE_INTEGER));
     renderArchiveFiles(results);
   } catch (error) {
     list.innerHTML = "";
@@ -184,15 +185,18 @@ async function findArchiveFiles() {
   }
 }
 function renderArchiveFiles(files) {
+  state.archiveFiles = files;
+  const maxMB = Number($("#archive-size-filter")?.value || 0);
+  const visibleFiles = maxMB > 0 ? files.filter((file) => file.size > 0 && file.size <= maxMB * 1024 * 1024) : files;
   const list = $("#archive-results");
   list.innerHTML = "";
-  if (!files.length) {
-    list.append(el("p", "archive-empty", "No matching MP4/MKV files with an eligible public-domain, CC BY or CC BY-SA licence were found. This does not mean the anime is unavailable to watch legally."));
+  if (!visibleFiles.length) {
+    list.append(el("p", "archive-empty", files.length ? "No eligible files match this size limit. Choose a larger limit or show all file sizes." : "No matching MP4/MKV files with an eligible public-domain, CC BY or CC BY-SA licence were found. This does not mean the anime is unavailable to watch legally."));
     $("#archive-status").textContent = "No eligible files";
     return;
   }
-  $("#archive-status").textContent = `${files.length} file(s) found`;
-  files.forEach((file) => {
+  $("#archive-status").textContent = `${visibleFiles.length} of ${files.length} file(s) shown · smallest first`;
+  visibleFiles.forEach((file) => {
     const row = el("div", "archive-item");
     const checkbox = el("input");
     checkbox.type = "checkbox";
@@ -301,6 +305,7 @@ $("#search-form").addEventListener("submit", (event) => {
 });
 $("#sort-select").addEventListener("change", () => loadAnime($("#search-input").value.trim(), $("#sort-select").value));
 $("#find-files").addEventListener("click", findArchiveFiles);
+$("#archive-size-filter").addEventListener("change", () => renderArchiveFiles(state.archiveFiles));
 $("#close-selected").addEventListener("click", () => $("#selected-panel").classList.add("hidden"));
 $("#copy-queue").addEventListener("click", copyQueue);
 $("#add-manual-links").addEventListener("click", addManualLinks);
