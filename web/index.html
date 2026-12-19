@@ -87,6 +87,20 @@
         </div>
       </section>
 
+      <section id="manual-links" class="manual-links-section">
+        <div class="section-heading">
+          <div><p class="eyebrow">YOUR OWN DOWNLOAD SOURCES</p><h2>Add direct links in batches</h2></div>
+          <span class="muted">For links you are authorised to download</span>
+        </div>
+        <p class="manual-help">Paste one direct MP4/MKV URL per line. You can also use <code>Episode name | https://example.com/file.mp4</code>. AnimeHub will organise the links and send them to JDownloader 2. It does not defeat Cloudflare or extract protected streaming links.</p>
+        <textarea id="manual-link-input" class="manual-link-input" placeholder="https://your-authorised-source.example/episode-001.mp4&#10;Episode 2 | https://your-authorised-source.example/episode-002.mkv" spellcheck="false" aria-label="Paste authorised direct download links"></textarea>
+        <div class="manual-link-actions">
+          <button id="add-manual-links" class="primary-button">Add links to download queue ↗</button>
+          <button id="clear-manual-input" class="secondary-button">Clear input</button>
+          <span id="manual-link-status" class="muted" aria-live="polite"></span>
+        </div>
+      </section>
+
       <section id="downloads" class="download-section">
         <div class="download-copy"><p class="eyebrow">BATCH DOWNLOAD WORKFLOW</p><h2>Send your links<br><span>to JDownloader.</span></h2><p>Choose authorised MP4 or MKV files above, then copy their direct URLs. In JDownloader 2, open LinkGrabber and press <kbd>Ctrl</kbd> + <kbd>V</kbd>.</p></div>
         <div class="download-box">
