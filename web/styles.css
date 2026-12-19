@@ -30,3 +30,5 @@
 .episode-url:focus{border-color:var(--blue)}
 .episode-row .secondary-button{padding:9px 11px;font-size:10px}
 @media(max-width:700px){.episode-manager-heading,.episode-toolbar{align-items:flex-start;flex-direction:column}.episode-toolbar{width:100%}.episode-row{grid-template-columns:20px 1fr auto}.episode-url{grid-column:2/4;grid-row:2}.episode-row .secondary-button{grid-column:3;grid-row:1}.episode-label{grid-column:2;grid-row:1}}
+
+.archive-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.archive-tools label{font-size:10px;color:#9eacc0}.archive-tools select{background:#121b2a;color:#d7e0ee;border:1px solid #2a3a54;padding:8px 10px;border-radius:8px;font-size:10px}@media(max-width:600px){.archive-tools{align-items:flex-start}.archive-tools select{max-width:145px}}
