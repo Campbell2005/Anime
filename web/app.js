@@ -5,7 +5,7 @@ const ALLOWED_LICENSES = [
   /creativecommons\.org\/licenses\/by\/(1\.0|2\.0|2\.5|3\.0|4\.0)\//i,
   /creativecommons\.org\/licenses\/by-sa\/(1\.0|2\.0|2\.5|3\.0|4\.0)\//i
 ];
-const state = { results: [], selected: null, queue: new Map(), toastTimer: null };
+const state = { results: [], selected: null, queue: new Map(), episodeLinks: new Map(), selectedEpisodes: new Set(), toastTimer: null };
 const $ = (selector) => document.querySelector(selector);
 const el = (tag, className, text) => {
   const node = document.createElement(tag);
@@ -124,6 +124,7 @@ function selectAnime(anime) {
   const genres = $("#selected-genres");
   genres.innerHTML = "";
   (anime.genres || []).forEach((genre) => genres.append(el("span", "genre-chip", genre)));
+  renderEpisodeManager(anime);
   $("#archive-panel").classList.add("hidden");
   $("#archive-results").innerHTML = "";
   $("#archive-status").textContent = "";
@@ -215,6 +216,28 @@ function renderArchiveFiles(files) {
     list.append(row);
   });
 }
+function renderEpisodeManager(anime) {
+  const panel = $("#episode-manager"), list = $("#episode-list"), season = $("#episode-season");
+  const total = Math.max(0, Math.min(1000, Number(anime.episodes) || 0));
+  list.innerHTML = ""; state.selectedEpisodes.clear(); season.innerHTML = "";
+  if (!total) { panel.classList.remove("hidden"); $("#episode-summary").textContent = "Episode count unavailable in catalogue metadata."; list.append(el("p", "archive-empty", "Add direct links in the batch import box below.")); $("#queue-episodes").disabled = true; return; }
+  const option = document.createElement("option"); option.value = "1"; option.textContent = anime.format === "MOVIE" ? "Movie" : "Series episodes"; season.append(option);
+  for (let number=1; number<=total; number++) {
+    const key = String(anime.id) + ":" + number, row = el("article", "episode-row"), check = document.createElement("input");
+    check.type = "checkbox"; check.className = "episode-select"; check.disabled = !state.episodeLinks.has(key); check.setAttribute("aria-label", "Select episode " + number);
+    check.addEventListener("change", () => { if(check.checked) state.selectedEpisodes.add(number); else state.selectedEpisodes.delete(number); $("#queue-episodes").disabled = state.selectedEpisodes.size === 0; });
+    const label=el("div","episode-label"); label.append(el("b","","Episode "+String(number).padStart(2,"0")),el("small","",state.episodeLinks.has(key)?"Direct link added":"No download link added"));
+    const input=document.createElement("input"); input.type="url"; input.className="episode-url"; input.placeholder="Authorised direct MP4/MKV URL"; input.value=state.episodeLinks.get(key)||""; input.setAttribute("aria-label","Direct URL for episode "+number);
+    const save=el("button","secondary-button","Save link"); save.type="button"; save.addEventListener("click",()=>{ let parsed; try{parsed=new URL(input.value.trim());}catch{toast("Enter a valid direct URL first.");return;} if(!["http:","https:"].includes(parsed.protocol)||!/\.(mp4|mkv)(?:$|[?#])/i.test(parsed.pathname+parsed.search)){toast("Use a direct HTTP(S) MP4 or MKV URL.");return;} state.episodeLinks.set(key,parsed.href); label.querySelector("small").textContent="Direct link added"; check.disabled=false; toast("Episode "+number+" link saved."); });
+    row.append(check,label,input,save); list.append(row);
+  }
+  panel.classList.remove("hidden");
+  const linked=[...state.episodeLinks.keys()].filter(key=>key.startsWith(String(anime.id)+":")).length;
+  $("#episode-summary").textContent=total+" catalogue episodes · "+linked+" direct links added"; $("#queue-episodes").disabled=true;
+}
+function queueSelectedEpisodes(){ if(!state.selected)return; let added=0; for(const number of state.selectedEpisodes){ const url=state.episodeLinks.get(String(state.selected.id)+":"+number); if(!url)continue; const id="episode:"+state.selected.id+":"+number; if(state.queue.has(id))continue; const name=titleOf(state.selected)+" - Episode "+String(number).padStart(2,"0"); state.queue.set(id,{id,title:name,filename:name,url,licence:"User supplied; verify permission at source"}); added++; } renderQueue(); toast(added+" episode link(s) added to queue."); }
+function selectLinkedEpisodes(){ document.querySelectorAll(".episode-select:not(:disabled)").forEach(check=>{check.checked=true;const number=Number(check.getAttribute("aria-label").match(/\d+/)?.[0]);if(number)state.selectedEpisodes.add(number);}); $("#queue-episodes").disabled=state.selectedEpisodes.size===0; }
+
 function addManualLinks() {
   const input = $("#manual-link-input");
   const status = $("#manual-link-status");
@@ -281,6 +304,8 @@ $("#find-files").addEventListener("click", findArchiveFiles);
 $("#close-selected").addEventListener("click", () => $("#selected-panel").classList.add("hidden"));
 $("#copy-queue").addEventListener("click", copyQueue);
 $("#add-manual-links").addEventListener("click", addManualLinks);
+$("#queue-episodes").addEventListener("click", queueSelectedEpisodes);
+$("#select-all-episodes").addEventListener("click", selectLinkedEpisodes);
 $("#clear-manual-input").addEventListener("click", () => { $("#manual-link-input").value = ""; $("#manual-link-status").textContent = ""; });
 $("#save-queue").addEventListener("click", saveQueue);
 $("#clear-queue").addEventListener("click", () => { state.queue.clear(); renderQueue(); toast("Download queue cleared."); });
