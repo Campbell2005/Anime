@@ -1,0 +1,17 @@
+{
+  "formatVersion": 1,
+  "name": "Open Anime & Animation Sources",
+  "extensions": [
+    {
+      "id": "open-anime-archive",
+      "name": "Open Anime Archive",
+      "version": "1.0.0",
+      "apiVersion": 1,
+      "path": "open-anime-archive",
+      "files": {
+        "manifest.json": "531a075c1a4a9fd915c5df6ea5c8c6d6e765c2750e8e07a8fc25cb9df14d7c57",
+        "index.js": "6c3fc12401333fc1264ae2c5bb9eed976f059c4f8857c41c166641a82568023e"
+      }
+    }
+  ]
+}
