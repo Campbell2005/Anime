@@ -1,0 +1,23 @@
+{
+  "id": "open-anime-archive",
+  "name": "Open Anime Archive",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "color": "#4F7CAC",
+  "hosts": [
+    "archive.org"
+  ],
+  "browserHosts": [],
+  "hostConcurrency": {
+    "archive.org": 2
+  },
+  "sources": [
+    {
+      "id": "archive",
+      "name": "Internet Archive (open-licensed video)",
+      "capabilities": [],
+      "maxConcurrentEpisodes": 2
+    }
+  ],
+  "settings": []
+}
