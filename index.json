@@ -5,12 +5,12 @@
     {
       "id": "open-anime-archive",
       "name": "Open Anime Archive",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "apiVersion": 1,
       "path": "open-anime-archive",
       "files": {
-        "manifest.json": "6620c2e46e8ddaadbd68ff2c4d66de1f1c32b471e8b2e53612ca04761ab30713",
-        "index.js": "9295b56d557fd8293588de67ae59b0f05879add406e06d6ae57c73e822aa14c4"
+        "manifest.json": "0d74c9ff899c7683b47a8c988c5254c698365cb334398884cb0e14534d6d739a",
+        "index.js": "13cb70ec4261190e91fb6a4e57e9c71069582d2d603f63d4da797a4d4492c09d"
       }
     }
   ]
