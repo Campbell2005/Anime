@@ -7,25 +7,48 @@ on:
       - 'repo.json'
       - 'scripts/**'
       - '.github/workflows/build-index.yml'
+  workflow_dispatch:
 permissions:
   contents: write
+concurrency:
+  group: senpwai-extension-index
+  cancel-in-progress: false
 jobs:
   build-index:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node scripts/build-index.mjs
-      - name: Commit generated index
+      - name: Regenerate and safely publish index
+        shell: bash
         run: |
-          if git diff --quiet -- index.json; then
-            echo "index.json is already current"
-            exit 0
-          fi
+          set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add index.json
-          git commit -m "Regenerate Senpwai extension index"
-          git push
+
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git reset --hard origin/main
+            node scripts/build-index.mjs
+            git add index.json
+
+            if git diff --cached --quiet; then
+              echo "index.json is already current"
+              exit 0
+            fi
+
+            git commit -m "Regenerate Senpwai extension index"
+            if git push origin HEAD:main; then
+              echo "Published a current Senpwai extension index"
+              exit 0
+            fi
+
+            echo "Branch moved during push; retrying against the latest main (attempt $attempt)"
+          done
+
+          echo "Could not publish index after three attempts"
+          exit 1
