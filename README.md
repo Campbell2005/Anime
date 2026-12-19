@@ -21,7 +21,7 @@ If that address is not live yet, open repository **Settings → Pages → Build 
 4. Choose **Copy links for JDownloader**.
 5. In JDownloader 2, open **LinkGrabber** and press `Ctrl+V`.
 
-The app copies direct file URLs. The user still decides what to download. Some file hosts may not be supported by JDownloader, and host-side restrictions continue to apply.
+You can also paste your own authorised direct URLs into **Add direct links in batches**, one URL per line, or use `Episode name | URL`. AnimeHub validates that each link uses HTTP or HTTPS, deduplicates it, and adds it to the same queue. Select **Copy links for JDownloader** or **Save .txt**. The user still decides what to download. Some file hosts may not be supported by JDownloader, and host-side restrictions continue to apply. This does not bypass Cloudflare, DRM, logins, or streaming protections.
 
 ## Data and rights
 
