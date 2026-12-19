@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080b12">
+  <meta name="description" content="AnimeHub helps you discover anime and find openly licensed video downloads.">
+  <title>AnimeHub · Discover anime</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="AnimeHub home">
+        <span class="brand-mark">A</span>
+        <span>ANIME<span class="brand-accent">HUB</span></span>
+      </a>
+      <nav class="top-nav" aria-label="Main navigation">
+        <a class="nav-link active" href="#discover">Discover</a>
+        <a class="nav-link" href="#downloads">Downloads</a>
+        <a class="nav-link" href="#about">About</a>
+      </nav>
+      <span class="api-indicator"><i></i> Catalogue online</span>
+    </header>
+
+    <main>
+      <section class="hero" id="discover">
+        <div class="hero-copy">
+          <p class="eyebrow">YOUR ANIME LIBRARY, CONNECTED</p>
+          <h1>Find your next<br><span>favourite story.</span></h1>
+          <p class="hero-subtitle">Search a large anime catalogue, explore series details, and check for openly licensed videos you can download.</p>
+          <form id="search-form" class="search-bar">
+            <span class="search-icon" aria-hidden="true">⌕</span>
+            <input id="search-input" type="search" placeholder="Search One Piece, Naruto, Frieren..." autocomplete="off" aria-label="Search anime">
+            <button type="submit" class="primary-button">Search <span>↗</span></button>
+          </form>
+          <div class="hero-note"><span class="note-dot"></span> Metadata by AniList · Download availability checked separately</div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+          <div class="art-card art-card-back"><span>DISCOVER</span><b>ANIME<br>WITHOUT<br>THE HASSLE.</b></div>
+          <div class="art-card art-card-front"><div class="art-symbol">✦</div><span>YOUR COLLECTION</span><b>SEARCH.<br>SELECT.<br>DOWNLOAD.</b><small>ANIMEHUB SOURCES</small></div>
+          <div class="art-glow"></div>
+        </div>
+      </section>
+
+      <section class="content-section">
+        <div class="section-heading">
+          <div><p class="eyebrow">EXPLORE THE CATALOGUE</p><h2 id="results-heading">Trending anime</h2></div>
+          <div class="result-tools"><span id="result-count" class="muted">Loading titles…</span>
+            <select id="sort-select" aria-label="Sort results">
+              <option value="TRENDING_DESC">Trending</option>
+              <option value="POPULARITY_DESC">Most popular</option>
+              <option value="SCORE_DESC">Highest rated</option>
+              <option value="START_DATE_DESC">Newest first</option>
+            </select>
+          </div>
+        </div>
+        <div id="results-grid" class="anime-grid" aria-live="polite">
+          <div class="loading-state"><span class="spinner"></span><p>Loading anime catalogue…</p></div>
+        </div>
+        <div id="empty-state" class="empty-state hidden">
+          <div class="empty-icon">⌕</div><h3>No titles found</h3><p>Try another title or a shorter search.</p>
+        </div>
+        <div id="error-state" class="error-state hidden" role="alert"></div>
+      </section>
+
+      <section id="selected-panel" class="selected-panel hidden">
+        <div class="selected-heading"><div><p class="eyebrow">TITLE DETAILS</p><h2 id="selected-title">Selected anime</h2></div><button id="close-selected" class="icon-button" aria-label="Close details">×</button></div>
+        <div class="selected-layout">
+          <img id="selected-cover" class="selected-cover" alt="">
+          <div class="selected-info">
+            <div id="selected-meta" class="meta-chips"></div>
+            <p id="selected-description" class="description"></p>
+            <div id="selected-genres" class="genre-list"></div>
+            <div class="selected-actions">
+              <a id="anilist-link" class="secondary-button" href="#" target="_blank" rel="noopener noreferrer">Open AniList ↗</a>
+              <button id="find-files" class="primary-button">Find authorised video files <span>↓</span></button>
+            </div>
+            <p class="small-print">A catalogue entry is not a download source. Only items with an eligible open licence will appear below.</p>
+          </div>
+        </div>
+        <div id="archive-panel" class="archive-panel hidden">
+          <div class="archive-heading"><div><p class="eyebrow">INTERNET ARCHIVE</p><h3>Openly licensed video matches</h3></div><span id="archive-status" class="muted"></span></div>
+          <div id="archive-results" class="archive-results"></div>
+        </div>
+      </section>
+
+      <section id="downloads" class="download-section">
+        <div class="download-copy"><p class="eyebrow">BATCH DOWNLOAD WORKFLOW</p><h2>Send your links<br><span>to JDownloader.</span></h2><p>Choose authorised MP4 or MKV files above, then copy their direct URLs. In JDownloader 2, open LinkGrabber and press <kbd>Ctrl</kbd> + <kbd>V</kbd>.</p></div>
+        <div class="download-box">
+          <div class="download-box-top"><span class="download-icon">↓</span><div><b>JDownloader Link Queue</b><small>Direct links you have selected</small></div><span id="queue-count" class="queue-count">0 links</span></div>
+          <textarea id="link-queue" placeholder="Your selected download links will appear here…" spellcheck="false" aria-label="Selected direct download links"></textarea>
+          <div class="download-actions">
+            <button id="copy-queue" class="primary-button" disabled>Copy links for JDownloader ↗</button>
+            <button id="save-queue" class="secondary-button" disabled>Save .txt</button>
+            <button id="clear-queue" class="text-button" disabled>Clear</button>
+          </div>
+          <p id="queue-message" class="small-print">Only direct files from sources that explicitly permit open distribution are added.</p>
+        </div>
+      </section>
+
+      <section id="about" class="about-section">
+        <div><p class="eyebrow">BUILT WITH OPEN DATA</p><h2>One catalogue.<br><span>Clear download rights.</span></h2></div>
+        <div class="about-copy"><p><b>AniList</b> supplies anime titles, artwork and metadata. <b>Internet Archive</b> is searched separately for video files whose metadata declares an eligible Creative Commons or public-domain licence.</p><p>AnimeHub does not host video, bypass paywalls or Cloudflare, or provide mirrors for copyrighted series. A title may appear in the catalogue without having a downloadable file.</p><div class="source-links"><a href="https://docs.anilist.co/guide/graphql/" target="_blank" rel="noopener noreferrer">AniList API documentation ↗</a><a href="https://doc-tools.readthedocs.io/en/ia-test-gsod/item-search-apis.html" target="_blank" rel="noopener noreferrer">Internet Archive API documentation ↗</a><a href="https://github.com/Campbell2005/Anime" target="_blank" rel="noopener noreferrer">Project on GitHub ↗</a></div></div>
+      </section>
+    </main>
+    <footer class="footer"><span>© <span id="year"></span> AnimeHub Sources</span><span>Metadata from AniList · Open files from Internet Archive</span><a href="https://github.com/Campbell2005/Anime" target="_blank" rel="noopener noreferrer">Open-source project ↗</a></footer>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
