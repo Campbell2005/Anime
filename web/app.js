@@ -157,7 +157,7 @@ async function findArchiveFiles() {
       if (!isAllowedLicense(licence)) continue;
       const files = (metadataData.files || []).filter((file) => {
         const name = String(file.name || "");
-        return /\.(mp4|mkv)$/i.test(name) && file.private !== "true";
+        return /\.(mp4|mkv)$/i.test(name) && file.private !== "true" && file.private !== true;
       });
       for (const file of files) {
         const url = `${IA_ENDPOINT}/download/${encodeURIComponent(item.identifier)}/${String(file.name).split("/").map(encodeURIComponent).join("/")}`;
