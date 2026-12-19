@@ -115,6 +115,7 @@ function selectAnime(anime) {
   $("#selected-cover").alt = `${titleOf(anime)} poster`;
   $("#selected-description").textContent = clean(anime.description || "No description is available for this title.");
   $("#anilist-link").href = anime.siteUrl || "https://anilist.co/";
+  $("#legal-watch-link").href = "https://www.justwatch.com/ng/search?q=" + encodeURIComponent(titleOf(anime));
   const chips = $("#selected-meta");
   chips.innerHTML = "";
   for (const value of [anime.format, anime.seasonYear || anime.startDate?.year, anime.episodes ? `${anime.episodes} episodes` : null, anime.status?.replaceAll("_", " "), anime.averageScore ? `Score ${(anime.averageScore / 10).toFixed(1)}/10` : null]) {
@@ -214,6 +215,27 @@ function renderArchiveFiles(files) {
     list.append(row);
   });
 }
+function addManualLinks() {
+  const input = $("#manual-link-input");
+  const status = $("#manual-link-status");
+  const lines = input.value.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+  let added = 0, skipped = 0;
+  for (const line of lines) {
+    const parts = line.split("|");
+    const candidate = parts.length > 1 ? parts.slice(1).join("|").trim() : line;
+    let parsed;
+    try { parsed = new URL(candidate); } catch { skipped++; continue; }
+    if (!["http:", "https:"].includes(parsed.protocol)) { skipped++; continue; }
+    const label = parts.length > 1 ? parts[0].trim() : decodeURIComponent(parsed.pathname.split("/").pop() || "Direct download").slice(0, 140);
+    const url = parsed.href, id = "manual:" + url;
+    if (state.queue.has(id)) { skipped++; continue; }
+    state.queue.set(id, { id, title: label || "User-provided link", filename: label || "Direct download", url, licence: "User supplied; verify permission at source" });
+    added++;
+  }
+  renderQueue();
+  status.textContent = added + " added · " + skipped + " skipped";
+  if (added) toast(added + " link(s) added to your JDownloader queue.");
+}
 function queueText() { return [...state.queue.values()].map((file) => file.url).join("\n"); }
 function renderQueue() {
   const text = queueText();
@@ -258,6 +280,8 @@ $("#sort-select").addEventListener("change", () => loadAnime($("#search-input").
 $("#find-files").addEventListener("click", findArchiveFiles);
 $("#close-selected").addEventListener("click", () => $("#selected-panel").classList.add("hidden"));
 $("#copy-queue").addEventListener("click", copyQueue);
+$("#add-manual-links").addEventListener("click", addManualLinks);
+$("#clear-manual-input").addEventListener("click", () => { $("#manual-link-input").value = ""; $("#manual-link-status").textContent = ""; });
 $("#save-queue").addEventListener("click", saveQueue);
 $("#clear-queue").addEventListener("click", () => { state.queue.clear(); renderQueue(); toast("Download queue cleared."); });
 $("#year").textContent = new Date().getFullYear();
