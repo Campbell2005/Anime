@@ -11,3 +11,22 @@
 .manual-link-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
 .manual-link-actions .primary-button,.manual-link-actions .secondary-button{font-size:10px;padding:12px 14px}
 @media(max-width:600px){.manual-links-section{padding:38px 0}.manual-links-section .section-heading{align-items:flex-start;flex-direction:column;gap:5px}.manual-link-actions .primary-button{width:100%}}
+
+
+.episode-manager{border-top:1px solid #2a3b55;margin-top:28px;padding-top:24px}
+.episode-manager-heading,.episode-toolbar{display:flex;align-items:flex-end;justify-content:space-between;gap:16px}
+.episode-manager-heading h3{font-size:19px;margin:0 0 8px}
+.episode-manager-help{font-size:11px;color:#9eacc0;line-height:1.7;max-width:680px;margin:0}
+.episode-season-label{font-size:10px;color:#9eacc0;display:grid;gap:7px}
+.episode-season-label select{background:#121b2a;color:#d7e0ee;border:1px solid #2a3a54;padding:9px 12px;border-radius:9px}
+.episode-toolbar{align-items:center;margin:20px 0 12px}
+.episode-list{display:grid;gap:8px}
+.episode-row{display:grid;grid-template-columns:22px 125px minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px;background:#0c1420;border:1px solid #263850;border-radius:10px}
+.episode-row input[type=checkbox]{accent-color:var(--blue);width:16px;height:16px}
+.episode-label b,.episode-label small{display:block}
+.episode-label b{font-size:11px}
+.episode-label small{font-size:9px;color:var(--muted);margin-top:4px}
+.episode-url{min-width:0;width:100%;background:#080e17;border:1px solid #293b54;color:#dce7f7;padding:10px;border-radius:8px;font-size:10px;outline:none}
+.episode-url:focus{border-color:var(--blue)}
+.episode-row .secondary-button{padding:9px 11px;font-size:10px}
+@media(max-width:700px){.episode-manager-heading,.episode-toolbar{align-items:flex-start;flex-direction:column}.episode-toolbar{width:100%}.episode-row{grid-template-columns:20px 1fr auto}.episode-url{grid-column:2/4;grid-row:2}.episode-row .secondary-button{grid-column:3;grid-row:1}.episode-label{grid-column:2;grid-row:1}}
