@@ -83,6 +83,11 @@
             <p class="small-print">A catalogue entry is not a download source. Only items with an eligible open licence will appear below.</p>
           </div>
         </div>
+        <section id="episode-manager" class="episode-manager hidden" aria-label="Episode manager">
+          <div class="episode-manager-heading"><div><p class="eyebrow">SERIES EPISODE MANAGER</p><h3>Episodes & batch queue</h3><p class="episode-manager-help">Add direct download URLs you are authorised to use, then select multiple episodes for JDownloader.</p></div><label class="episode-season-label">Season / part<select id="episode-season"><option value="1">Series episodes</option></select></label></div>
+          <div class="episode-toolbar"><span id="episode-summary" class="muted"></span><div><button id="select-all-episodes" class="secondary-button">Select all linked</button> <button id="queue-episodes" class="primary-button" disabled>Add selected to queue</button></div></div>
+          <div id="episode-list" class="episode-list"></div>
+        </section>
         <div id="archive-panel" class="archive-panel hidden">
           <div class="archive-heading"><div><p class="eyebrow">INTERNET ARCHIVE</p><h3>Openly licensed video matches</h3></div><span id="archive-status" class="muted"></span></div>
           <div id="archive-results" class="archive-results"></div>
