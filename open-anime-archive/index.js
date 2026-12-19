@@ -1,16 +1,23 @@
 // @ts-check
 /// <reference path="../extension-api.d.ts" />
 
-// Searches Internet Archive for openly licensed animation/video items.
-// This source deliberately excludes items without an explicit public-domain
-// or Creative Commons licence. It is not a source for commercial copyrighted
-// series such as One Piece.
+// Open Anime Archive lists only public-domain and selected Creative Commons
+// video items. It is not a source for commercial anime unless a rights holder
+// has independently released that exact item under an eligible open licence.
 
-const API = 'https://archive.org';
+const API = "https://archive.org";
 
 /** @param {string} value */
 function safeId(value) {
   return /^[a-zA-Z0-9._-]+$/.test(value);
+}
+
+/** @param {string} value */
+function allowedLicence(value) {
+  const url = String(value || "").toLowerCase();
+  return /creativecommons\.org\/publicdomain\/(zero|mark)\//.test(url) ||
+    /creativecommons\.org\/licenses\/by\/(1\.0|2\.0|2\.5|3\.0|4\.0)\//.test(url) ||
+    /creativecommons\.org\/licenses\/by-sa\/(1\.0|2\.0|2\.5|3\.0|4\.0)\//.test(url);
 }
 
 /** @param {string} name */
@@ -19,15 +26,31 @@ function resolutionFromName(name) {
   return match ? Number(match[1]) : undefined;
 }
 
+/** @param {any} file */
+function isVideoFile(file) {
+  const name = String(file?.name ?? "");
+  return /\.(mp4|mkv)$/i.test(name) && file?.private !== true && file?.private !== "true";
+}
+
 /** @type {Source} */
 const archiveSource = {
   async search(query, ctx) {
-    const q = `mediatype:movies AND (licenseurl:"https://creativecommons.org/publicdomain/zero/1.0/" OR licenseurl:"https://creativecommons.org/licenses/by/4.0/" OR licenseurl:"https://creativecommons.org/licenses/by-sa/4.0/") AND (title:(${query}) OR subject:(${query}))`;
+    const phrase = String(query || "")
+      .replace(/["\\]/g, " ")
+      .replace(/[(){}\[\]^~*?:+!]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (!phrase) return [];
+
+    // Internet Archive documents wildcard licence searches, e.g.
+    // licenseurl:http*by*. We filter returned metadata against a strict
+    // allow-list so BY-NC and other non-matching licences are not exposed.
+    const q = `mediatype:movies AND (title:"${phrase}" OR subject:"${phrase}") AND (licenseurl:http*by* OR licenseurl:http*publicdomain*)`;
     const response = await ctx.http.get(`${API}/advancedsearch.php`, {
       query: {
         q,
         fl: "identifier,title,year,licenseurl",
-        rows: 30,
+        rows: 50,
         page: 1,
         output: "json"
       },
@@ -36,18 +59,16 @@ const archiveSource = {
     });
     const docs = response.body?.response?.docs;
     if (!Array.isArray(docs)) throw new SourceError("Internet Archive returned an unexpected search response.");
+
     return docs
       .filter((item) => typeof item.identifier === "string" && safeId(item.identifier))
       .filter((item) => typeof item.title === "string" && item.title.length > 0)
-      .filter((item) => {
-        const license = String(item.licenseurl ?? "");
-        return license.includes("creativecommons.org/licenses/") || license.includes("publicdomain");
-      })
+      .filter((item) => allowedLicence(item.licenseurl))
       .map((item) => ({
         id: item.identifier,
         title: item.title,
-        ...(Number.isInteger(Number(item.year)) ? { year: Number(item.year) } : {}),
-        data: { licenseurl: String(item.licenseurl ?? "") }
+        ...(Number.isInteger(Number(item.year)) && Number(item.year) > 0 ? { year: Number(item.year) } : {}),
+        data: { licenseurl: String(item.licenseurl) }
       }));
   },
 
@@ -56,22 +77,18 @@ const archiveSource = {
       responseType: "json",
       cache: "catalogue"
     });
-    const metadata = response.body?.metadata;
-    const license = String(metadata?.licenseurl ?? anime.data?.licenseurl ?? "");
-    const permitted = license.includes("creativecommons.org/licenses/") || license.includes("publicdomain");
-    if (!permitted) throw new UserError("Licence not verified", "This archive item does not expose a recognised open licence, so it is not listed for download.");
+    const licence = String(response.body?.metadata?.licenseurl ?? anime.data?.licenseurl ?? "");
+    if (!allowedLicence(licence)) {
+      throw new UserError("Licence not eligible", "This item does not declare a public-domain, CC BY or CC BY-SA licence.");
+    }
     const files = response.body?.files;
     if (!Array.isArray(files)) throw new SourceError("Archive item has no readable file list.");
-    const videos = files.filter((file) => {
-      const name = String(file.name ?? "");
-      const format = String(file.format ?? "").toLowerCase();
-      return /\.(mp4|mkv)$/i.test(name) || format.includes("mpeg4") || format.includes("matroska");
-    }).filter((file) => !String(file.name ?? "").includes("__ia_thumb"));
-    return videos.map((file, index) => ({
+
+    return files.filter(isVideoFile).map((file, index) => ({
       number: index + 1,
       id: String(index + 1),
       data: {
-        name: String(file.name ?? ""),
+        name: String(file.name),
         size: Number(file.size ?? 0),
         format: String(file.format ?? "")
       }
@@ -79,17 +96,21 @@ const archiveSource = {
   },
 
   async links(anime, episode, ctx) {
-    const metadata = await ctx.http.get(`${API}/metadata/${encodeURIComponent(anime.id)}`, {
+    const response = await ctx.http.get(`${API}/metadata/${encodeURIComponent(anime.id)}`, {
       responseType: "json",
       cache: "catalogue"
     });
-    const license = String(metadata.body?.metadata?.licenseurl ?? anime.data?.licenseurl ?? "");
-    if (!(license.includes("creativecommons.org/licenses/") || license.includes("publicdomain"))) {
-      throw new UserError("Licence not verified", "A recognised open licence is required before this source exposes a direct file.");
+    const licence = String(response.body?.metadata?.licenseurl ?? anime.data?.licenseurl ?? "");
+    if (!allowedLicence(licence)) {
+      throw new UserError("Licence not eligible", "A supported open licence is required before this source exposes a direct file.");
     }
-    const files = metadata.body?.files;
-    const file = Array.isArray(files) ? files.find((entry) => String(entry.name ?? "") === String(episode.data?.name ?? "")) : null;
-    if (!file || !file.name) throw new UserError("File unavailable", "The selected archive video is no longer listed.");
+
+    const files = response.body?.files;
+    const file = Array.isArray(files)
+      ? files.find((entry) => String(entry.name ?? "") === String(episode.data?.name ?? "") && isVideoFile(entry))
+      : null;
+    if (!file?.name) throw new UserError("File unavailable", "The selected archive video is no longer listed.");
+
     const name = String(file.name);
     const url = `${API}/download/${encodeURIComponent(anime.id)}/${name.split("/").map(encodeURIComponent).join("/")}`;
     const resolution = resolutionFromName(name);
@@ -99,7 +120,7 @@ const archiveSource = {
       fileName: name.split("/").pop(),
       ...(resolution ? { resolution } : {}),
       ...(Number(file.size) > 0 ? { sizeBytes: Number(file.size) } : {}),
-      data: { licenseurl: license }
+      data: { licenseurl: licence }
     }];
   }
 };
